@@ -17,8 +17,6 @@ public class FabricClientCommandSourceStack extends CommandSourceStack {
             clientSource.getRotation(),
             null,
             clientSource.permissions(),
-            clientSource.getEntity().getPlainTextName(),
-            clientSource.getEntity().getDisplayName(),
             null,
             clientSource.getEntity()
         );

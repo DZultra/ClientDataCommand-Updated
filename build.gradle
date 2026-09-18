@@ -21,7 +21,8 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    implementation "maven.modrinth:nbt-autocomplete:${nbt_autocomplete_version}"
+    // not available for 26.3 for now
+    compileOnly "maven.modrinth:nbt-autocomplete:${nbt_autocomplete_version}"
 }
 
 
