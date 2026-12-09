@@ -2,8 +2,6 @@ package me.wolfii.clientdatacommandupdated.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import me.wolfii.clientdatacommandupdated.ClientEntitySelector;
@@ -11,7 +9,7 @@ import me.wolfii.clientdatacommandupdated.FabricClientCommandSourceStack;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -23,9 +21,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 import java.util.Objects;
@@ -52,6 +47,9 @@ public abstract class EntitySelectorMixin implements ClientEntitySelector {
     @Shadow
     @Final
     private EntityTypeTest<Entity, ?> type;
+    @Shadow
+    @Final
+    private boolean includesEntities;
 
     @Shadow
     @Nullable
@@ -67,90 +65,39 @@ public abstract class EntitySelectorMixin implements ClientEntitySelector {
     protected abstract <T extends Entity> List<T> sortAndLimit(Vec3 pos, List<T> result);
 
     @WrapMethod(method = "checkPermissions")
-    private void overrideCheckPermissions(CommandSourceStack sender, Operation<Void> original) {
+    private void overrideCheckPermissions(PermissionSetSupplier sender, Operation<Void> original) {
         if (!(sender instanceof FabricClientCommandSourceStack)) original.call(sender);
     }
 
-    @WrapOperation(method = "findEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/selector/EntitySelector;findPlayers(Lnet/minecraft/commands/CommandSourceStack;)Ljava/util/List;"))
-    private List<? extends Player> overrideFindPlayers(EntitySelector instance, CommandSourceStack sender, Operation<List<ServerPlayer>> original) {
-        if (!(sender instanceof FabricClientCommandSourceStack)) return original.call(instance, sender);
-        return clientdatacommandupdated$findPlayersClient((FabricClientCommandSourceStack) sender);
+    @WrapMethod(method = "findEntities")
+    private List<? extends Entity> overrideFindEntities(CommandSourceStack sender, Operation<List<? extends Entity>> original) {
+        if (!(sender instanceof FabricClientCommandSourceStack clientSender)) return original.call(sender);
+        return this.clientdatacommandupdated$findEntitiesClient(clientSender);
     }
 
-    @Inject(
-        method = "findEntities",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/commands/CommandSourceStack;getServer()Lnet/minecraft/server/MinecraftServer;",
-            ordinal = 0
-        ),
-        cancellable = true
-    )
-    private void overrideGetPlayerByName(
-        CommandSourceStack sender,
-        CallbackInfoReturnable<List<? extends Entity>> cir
-    ) {
-        if (!(sender instanceof FabricClientCommandSourceStack)) return;
-        cir.setReturnValue(this.clientdatacommandupdated$getMatchingPlayerByNameAsList((FabricClientCommandSourceStack) sender));
-    }
+    @Unique
+    private List<? extends Entity> clientdatacommandupdated$findEntitiesClient(FabricClientCommandSourceStack sender) {
+        if (!this.includesEntities) return this.clientdatacommandupdated$findPlayersClient(sender);
 
-    @Inject(
-        method = "findEntities",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/commands/CommandSourceStack;getServer()Lnet/minecraft/server/MinecraftServer;",
-            ordinal = 1
-        ),
-        cancellable = true
-    )
-    private void overrideGetEntityByUUID(
-        CommandSourceStack sender,
-        CallbackInfoReturnable<List<? extends Entity>> cir
-    ) {
-        if (!(sender instanceof FabricClientCommandSourceStack)) return;
-        Entity entity = this.clientdatacommandupdated$getMatchingEntityByUUID((FabricClientCommandSourceStack) sender);
-        cir.setReturnValue(entity == null ? List.of() : List.of(entity));
-    }
+        if (this.playerName != null) return this.clientdatacommandupdated$getMatchingPlayerByNameAsList(sender);
 
-    @Inject(
-        method = "findEntities",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/commands/arguments/selector/EntitySelector;addEntities(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)V",
-            ordinal = 0
-        )
-    )
-    private void overrideAddEntities(
-        CommandSourceStack sender,
-        CallbackInfoReturnable<List<? extends Entity>> cir,
-        @Local(name = "result") List<Entity> result,
-        @Local(name = "absoluteAabb") AABB absoluteAabb,
-        @Local(name = "predicate") Predicate<Entity> predicate
-    ) {
-        if (!(sender instanceof FabricClientCommandSourceStack)) return;
-        this.clientdatacommandupdated$addEntities(result, (FabricClientCommandSourceStack) sender, absoluteAabb, predicate);
-    }
+        if (this.entityUUID != null) {
+            Entity entity = this.clientdatacommandupdated$getMatchingEntityByUUID(sender);
+            return entity == null ? List.of() : List.of(entity);
+        }
 
-    @Inject(
-        method = "findEntities",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/commands/CommandSourceStack;getServer()Lnet/minecraft/server/MinecraftServer;",
-            ordinal = 2
-        ),
-        cancellable = true
-    )
-    private void overrideGetAllEntities(
-        CommandSourceStack sender,
-        CallbackInfoReturnable<List<? extends Entity>> cir,
-        @Local(name = "result") List<Entity> result,
-        @Local(name = "absoluteAabb") AABB absoluteAabb,
-        @Local(name = "predicate") Predicate<Entity> predicate,
-        @Local(name = "pos") Vec3 pos
-    ) {
-        if (!(sender instanceof FabricClientCommandSourceStack)) return;
-        this.clientdatacommandupdated$addEntities(result, (FabricClientCommandSourceStack) sender, absoluteAabb, predicate);
-        cir.setReturnValue(this.sortAndLimit(pos, result));
+        Vec3 pos = this.position.apply(sender.getPosition());
+        AABB absoluteAabb = this.getAbsoluteAabb(pos);
+        if (this.currentEntity) {
+            Predicate<Entity> predicate = this.getPredicate(pos, absoluteAabb, null);
+            Entity entity = sender.getEntity();
+            return entity != null && predicate.test(entity) ? List.of(entity) : List.of();
+        }
+
+        Predicate<Entity> predicate = this.getPredicate(pos, absoluteAabb, sender.enabledFeatures());
+        List<Entity> result = new ObjectArrayList<>();
+        this.clientdatacommandupdated$addEntities(result, sender, absoluteAabb, predicate);
+        return this.sortAndLimit(pos, result);
     }
 
     @Override

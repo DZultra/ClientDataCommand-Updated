@@ -3,9 +3,9 @@ package me.wolfii.clientdatacommandupdated.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.wolfii.clientdatacommandupdated.ClientEntityArgument;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,26 +22,26 @@ public class EntityArgumentMixin implements ClientEntityArgument {
     }
 
     @WrapOperation(
-        method = "parse(Lcom/mojang/brigadier/StringReader;Ljava/lang/Object;)Lnet/minecraft/commands/arguments/selector/EntitySelector;",
+        method = "parse(Lcom/mojang/brigadier/StringReader;Lnet/minecraft/commands/ParseContext;)Lnet/minecraft/commands/arguments/selector/EntitySelector;",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/commands/arguments/selector/EntitySelectorParser;allowSelectors(Ljava/lang/Object;)Z"
+            target = "Lnet/minecraft/commands/ParseContext;allowsSelectors()Z"
         )
     )
-    private <S> boolean parseOverrideShouldAllowAtSelectors(S source, Operation<Boolean> original) {
+    private boolean parseOverrideShouldAllowAtSelectors(ParseContext context, Operation<Boolean> original) {
         if (alwaysAllowAtSelectors) return true;
-        return original.call(source);
+        return original.call(context);
     }
 
     @WrapOperation(
         method = "listSuggestions",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/permissions/PermissionSet;hasPermission(Lnet/minecraft/server/permissions/Permission;)Z"
+            target = "Lnet/minecraft/commands/suggestions/SuggestionContext;allowsSelectors()Z"
         )
     )
-    private boolean listSuggestionsOverrideShouldAllowAtSelectors(PermissionSet instance, Permission permission, Operation<Boolean> original) {
+    private boolean listSuggestionsOverrideShouldAllowAtSelectors(SuggestionContext context, Operation<Boolean> original) {
         if (alwaysAllowAtSelectors) return true;
-        return original.call(instance, permission);
+        return original.call(context);
     }
 }
