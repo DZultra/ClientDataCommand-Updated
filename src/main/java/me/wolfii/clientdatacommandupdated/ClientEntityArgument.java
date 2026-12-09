@@ -12,19 +12,19 @@ import java.util.List;
 
 public interface ClientEntityArgument {
     static EntityArgument entity() {
-        return ((ClientEntityArgument) EntityArgument.entity()).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
+        return ((ClientEntityArgument) new EntityArgument(true, false)).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
     }
 
     static EntityArgument entities() {
-        return ((ClientEntityArgument) EntityArgument.entities()).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
+        return ((ClientEntityArgument) new EntityArgument(false, false)).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
     }
 
     static EntityArgument player() {
-        return ((ClientEntityArgument) EntityArgument.player()).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
+        return ((ClientEntityArgument) new EntityArgument(true, true)).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
     }
 
     static EntityArgument players() {
-        return ((ClientEntityArgument) EntityArgument.players()).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
+        return ((ClientEntityArgument) new EntityArgument(false, true)).clientDataCommandUpdated$withAlwaysAllowAtSelectors();
     }
 
     static Entity getEntity(CommandContext<FabricClientCommandSource> context, String name) throws CommandSyntaxException {

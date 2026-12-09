@@ -60,7 +60,7 @@ public class ClientDataCommandUpdated implements ClientModInitializer {
                     ClientCommands.literal("get").then(
                         dataGetCommandWithTargetAndSuggestions(
                             "entity",
-                            ClientCommands.argument("target", ClientEntityArgument.entity()),
+                            ClientCommands.argument("target", ClientEntityArgument.entity().toBrigadier()),
                             context -> {
                                 Entity entity = ClientEntityArgument.getEntity(context, "target");
                                 return new EntityDataAccessor(entity);
