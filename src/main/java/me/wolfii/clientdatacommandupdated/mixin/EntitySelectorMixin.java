@@ -75,6 +75,11 @@ public abstract class EntitySelectorMixin implements ClientEntitySelector {
         return this.clientdatacommandupdated$findEntitiesClient(clientSender);
     }
 
+    /**
+     * Client-side reimplementation of {@link EntitySelector#findEntities(CommandSourceStack)}.
+     * <p>
+     * Duplication of vanilla code chosen over compatible mixins for simplicity.
+     */
     @Unique
     private List<? extends Entity> clientdatacommandupdated$findEntitiesClient(FabricClientCommandSourceStack sender) {
         if (!this.includesEntities) return this.clientdatacommandupdated$findPlayersClient(sender);
@@ -107,6 +112,11 @@ public abstract class EntitySelectorMixin implements ClientEntitySelector {
         else return players.getFirst();
     }
 
+    /**
+     * Client-side reimplementation of {@link EntitySelector#findPlayers(CommandSourceStack)}.
+     * <p>
+     * Duplication of vanilla code chosen over compatible mixins for simplicity.
+     */
     @Override
     public List<? extends Player> clientdatacommandupdated$findPlayersClient(FabricClientCommandSourceStack sender) {
         if (this.playerName != null) return this.clientdatacommandupdated$getMatchingPlayerByNameAsList(sender);
