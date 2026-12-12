@@ -8,6 +8,13 @@
     "JustAlittleWolf",
     "NoEul"
   ],
+  "contributors": [
+    "DZultra"
+  ],
+  "contact": {
+    "sources": "https://github.com/JustAlittleWolf/ClientDataCommand-Updated",
+    "issues": "https://github.com/JustAlittleWolf/ClientDataCommand-Updated/issues"
+  },
   "license": "MIT",
   "icon": "assets/client-data-command/icon.png",
   "environment": "client",
