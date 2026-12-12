@@ -8,8 +8,10 @@
     "JustAlittleWolf",
     "NoEul"
   ],
+  "contributors": [
+    "DZultra"
+  ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/client-data-command-updated",
     "sources": "https://github.com/JustAlittleWolf/ClientDataCommand-Updated",
     "issues": "https://github.com/JustAlittleWolf/ClientDataCommand-Updated/issues"
   },
